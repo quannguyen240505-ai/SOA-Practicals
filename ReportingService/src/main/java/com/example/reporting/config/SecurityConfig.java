@@ -11,18 +11,41 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 public class SecurityConfig {
-	@Bean
-	JwtAuthenticationFilter jwtFilter(@Value("${app.jwt.secret}") String secret) {
-		return new JwtAuthenticationFilter(secret);
-	}
 
-	@Bean
-	SecurityFilterChain security(HttpSecurity http, JwtAuthenticationFilter filter) throws Exception {
-		return http.csrf(c -> c.disable())
-				.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-				.authorizeHttpRequests(a -> a.anyRequest().authenticated())
-				.exceptionHandling(e -> e.authenticationEntryPoint(
-						(req, res, ex) -> res.sendError(HttpStatus.UNAUTHORIZED.value(), "JWT required or invalid")))
-				.addFilterBefore(filter, UsernamePasswordAuthenticationFilter.class).build();
-	}
+    @Bean
+    JwtAuthenticationFilter jwtFilter(
+            @Value("${app.jwt.secret}") String secret) {
+        return new JwtAuthenticationFilter(secret);
+    }
+
+    @Bean
+    SecurityFilterChain security(
+            HttpSecurity http,
+            JwtAuthenticationFilter filter) throws Exception {
+
+        return http
+                .csrf(c -> c.disable())
+                .sessionManagement(s -> s.sessionCreationPolicy(
+                        SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(a -> a
+                        .requestMatchers("/reports/**").hasRole("ADMIN")
+                        .anyRequest().denyAll())
+                .exceptionHandling(e -> e
+                        .authenticationEntryPoint((req, res, ex) -> {
+                            res.setStatus(HttpStatus.UNAUTHORIZED.value());
+                            res.setContentType("application/json");
+                            res.getWriter().write(
+                                "{\"message\":\"JWT required or invalid\"}");
+                        })
+                        .accessDeniedHandler((req, res, ex) -> {
+                            res.setStatus(HttpStatus.FORBIDDEN.value());
+                            res.setContentType("application/json");
+                            res.getWriter().write(
+                                "{\"message\":\"Access denied\"}");
+                        }))
+                .addFilterBefore(
+                        filter,
+                        UsernamePasswordAuthenticationFilter.class)
+                .build();
+    }
 }

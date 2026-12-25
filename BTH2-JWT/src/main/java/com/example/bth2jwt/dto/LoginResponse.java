@@ -1,20 +1,3 @@
 package com.example.bth2jwt.dto;
 
-public class LoginResponse {
-
-    private String message;
-    private String token;
-
-    public LoginResponse(String message, String token) {
-        this.message = message;
-        this.token = token;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public String getToken() {
-        return token;
-    }
-}
+public record LoginResponse(String message, String token, String userName, String role) {}

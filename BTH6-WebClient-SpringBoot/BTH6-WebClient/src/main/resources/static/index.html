@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>SOA Retail · BTH6</title><link rel="stylesheet" href="assets/style.css"><script type="module" src="assets/app.js"></script></head>
+<body>
+<a class="skip" href="#main">Đến nội dung chính</a>
+<section id="login-screen" class="login-screen">
+  <div class="login-visual">
+    <div class="brand"><span class="brand-mark">S</span><span>SOA<span class="brand-accent">Retail</span></span></div>
+    <div class="login-intro"><span class="eyebrow">SOA PRACTICALS · BTH6</span><h1>Quản lý cửa hàng</h1><p>Một không gian làm việc kết nối sản phẩm, đơn hàng, tồn kho và báo cáo kinh doanh.</p>
+    <div class="architecture"><div><i class="dot"></i><b>Xác thực</b><small>8080 · JWT</small></div><div><i class="dot"></i><b>Sản phẩm</b><small>8081 · Stock</small></div><div><i class="dot"></i><b>Đơn hàng</b><small>8082 · Orders</small></div><div><i class="dot"></i><b>Báo cáo</b><small>8083 · Reports</small></div></div></div>
+    <div class="login-foot">Kiến trúc hướng dịch vụ · Hệ thống bán hàng</div>
+  </div>
+  <div class="login-panel"><div class="login-form"><div id="login-block"><h2>Đăng nhập</h2><p>Đăng nhập bằng tài khoản đã tạo ở BTH2-JWT.</p><form id="login-form"><label for="username">Tên đăng nhập</label><input id="username" name="username" autocomplete="username" required placeholder="Nhập tên đăng nhập"><label for="password">Mật khẩu</label><div class="password-field"><input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Nhập mật khẩu"><button id="show-password" type="button" class="text-btn" aria-label="Hiện mật khẩu">Hiện</button></div><div id="login-error" class="message error" role="alert" hidden></div><button type="submit" class="btn primary full">Đăng nhập</button></form>
+      <p class="section-gap">Chưa có tài khoản? <button id="open-register" class="text-btn" type="button">Đăng ký</button></p>
+      </div>
+      <div id="register-block" hidden>
+        <h2>Tạo tài khoản</h2>
+        <p>Đăng ký tài khoản khách hàng để mua hàng.</p>
+        <form id="register-form">
+          <label for="register-username">Tên đăng nhập</label>
+          <input id="register-username" autocomplete="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9_.\-]{3,30}" required placeholder="3–30 ký tự">
+          <label for="register-password">Mật khẩu</label>
+          <input id="register-password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="Ít nhất 8 ký tự">
+          <label for="register-confirm">Xác nhận mật khẩu</label>
+          <input id="register-confirm" type="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="Nhập lại mật khẩu">
+          <div id="register-error" class="message error" role="alert" hidden></div>
+          <button type="submit" class="btn primary full">Đăng ký</button>
+        </form>
+        <p class="section-gap">Đã có tài khoản? <button id="back-to-login" class="text-btn" type="button">Đăng nhập</button></p>
+      </div>
+    </div></div>
+</section>
+<div id="app" class="app" hidden>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="brand-mark">S</span><span>SOA<span class="brand-accent">Retail</span></span></div>
+    <p class="nav-caption">Quản lý cửa hàng</p>
+    <nav id="nav" aria-label="Điều hướng chính"></nav>
+    <div class="sidebar-bottom"><div class="service-card"><div class="service-card-title"><span class="dot"></span> Kết nối dịch vụ</div><div id="service-status"></div><button id="refresh-services" class="text-btn">Kiểm tra lại</button></div><div class="sidebar-foot">BTH6 · SOA Practicals</div></div>
+  </aside>
+  <div class="workspace"><header class="topbar"><div class="topbar-left"><button id="menu-button" class="icon-btn mobile-only" aria-label="Mở menu" aria-expanded="false">☰</button><span id="breadcrumb">Tổng quan</span></div><div class="topbar-actions"><span id="mode-badge" class="mode"></span><button id="cart-shortcut" class="btn secondary compact">Giỏ hàng <span id="cart-count" class="count">0</span></button><div class="user-avatar" id="avatar">U</div><button id="logout-btn" class="text-btn">Đăng xuất</button></div></header>
+  <main id="main" tabindex="-1"><div id="notice" class="message" role="status" hidden></div><div id="view"></div></main>
+  </div>
+</div>
+<dialog id="dialog"><div class="dialog-inner"><div class="dialog-title"><h2 id="dialog-title"></h2><button id="close-dialog" class="icon-btn" aria-label="Đóng hộp thoại">×</button></div><div id="dialog-content"></div></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body></html>

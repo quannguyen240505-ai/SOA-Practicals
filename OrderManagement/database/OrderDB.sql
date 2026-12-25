@@ -5,7 +5,7 @@ GO
 IF OBJECT_ID(N'dbo.orders', N'U') IS NULL
 CREATE TABLE dbo.orders (
  id INT IDENTITY(1,1) PRIMARY KEY,
- customer_name VARCHAR(255) NOT NULL,
+ customer_name NVARCHAR(255) NOT NULL,
  customer_email VARCHAR(255) NOT NULL,
  total_amount DECIMAL(10,2) NOT NULL CONSTRAINT DF_orders_amount DEFAULT 0,
  status VARCHAR(50) NOT NULL CONSTRAINT DF_orders_status DEFAULT 'pending',

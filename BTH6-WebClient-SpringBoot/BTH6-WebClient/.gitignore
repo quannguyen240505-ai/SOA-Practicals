@@ -1,0 +1,8 @@
+target/
+.metadata/
+.classpath
+.project
+.settings/
+.sts4-cache/
+*.log
+.DS_Store

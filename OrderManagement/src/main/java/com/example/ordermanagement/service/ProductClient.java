@@ -3,6 +3,11 @@ package com.example.ordermanagement.service;
 import com.example.ordermanagement.exception.ApiException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.util.Date;
+import javax.crypto.SecretKey;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -13,9 +18,11 @@ import org.springframework.web.client.*;
 public class ProductClient {
 
 	private final RestClient client;
+	private final SecretKey signingKey;
 
-	public ProductClient(@Value("${app.product.url}") String baseUrl) {
+	public ProductClient(@Value("${app.product.url}") String baseUrl, @Value("${app.jwt.secret}") String secret) {
 		client = RestClient.builder().baseUrl(baseUrl).build();
+		signingKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
 	}
 
 	public record Product(Integer id, String name, BigDecimal price, Integer quantity) {
@@ -64,7 +71,15 @@ public class ProductClient {
 		}
 	}
 
-	// Goi BTH3 de tru hoac hoan kho.
+	// Short-lived service identity, never returned to a browser.
+    private String stockAuthorization() {
+        long now = System.currentTimeMillis();
+        return "Bearer " + Jwts.builder().issuer("order-service").subject("order-service")
+                .claim("role", "STOCK_SERVICE").issuedAt(new Date(now))
+                .expiration(new Date(now + 60_000)).signWith(signingKey).compact();
+    }
+
+    // Goi BTH3 de tru hoac hoan kho.
 	public StockResult adjustStock(Integer productId, int quantityChange, String referenceCode,
 			HttpServletRequest request) {
 
@@ -76,7 +91,7 @@ public class ProductClient {
 
 		try {
 			StockResult result = client.post().uri("/products/{id}/stock-adjustments", productId)
-					.header("Authorization", authorization(request)).body(body).retrieve().body(StockResult.class);
+					.header("Authorization", stockAuthorization()).body(body).retrieve().body(StockResult.class);
 
 			if (result == null) {
 				throw new ApiException(HttpStatus.BAD_GATEWAY, "Empty stock response");
