@@ -20,6 +20,17 @@ public class User {
     @Column(name = "Token")
     private String token;
 
+    @Column(name = "Role", nullable = false, length = 20)
+    private String role = "CUSTOMER";
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
     public User() {
     }
 

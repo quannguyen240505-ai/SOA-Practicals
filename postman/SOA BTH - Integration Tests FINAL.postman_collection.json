@@ -2163,6 +2163,1491 @@
         }
       ],
       "description": "Chỉ chạy thủ công từng request, không chạy toàn bộ folder."
+    },
+    {
+      "name": "12 | BTH6 - Roles & Purchase E2E",
+      "item": [
+        {
+          "name": "01 Auth",
+          "item": [
+            {
+              "name": "01 Admin login",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.variables.get(\"bth6_adminPasswordBase64\")) throw new Error(\"Set bth6_adminPasswordBase64 locally before running BTH6\");",
+                      "const suffix = Date.now().toString(36);",
+                      "for (const k of ['bth6_adminToken','bth6_customerToken','bth6_otherToken','bth6_orderId','bth6_reportId','bth6_cancelId','bth6_productId','bth6_stockBefore','bth6_price','bth6_cost']) pm.collectionVariables.unset(k);",
+                      "pm.collectionVariables.set('bth6_customerName','bth6_'+suffix);",
+                      "pm.collectionVariables.set('bth6_otherName','bth6_other_'+suffix);",
+                      "pm.collectionVariables.set('bth6_testPassword',btoa('Test!'+suffix+'Aa9'));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if(pm.response.code===200) { const d=pm.response.json(); pm.test(\"Role and token\",()=>{pm.expect(d.role).to.eql(\"ADMIN\");pm.expect(d.token).to.be.a('string').and.not.empty;}); if(d.role===\"ADMIN\" && d.token) pm.collectionVariables.set('bth6_adminToken',d.token); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"userName\": \"{{bth6_adminUsername}}\", \"password\": \"{{bth6_adminPasswordBase64}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{bth6_authUrl}}/login",
+                  "host": [
+                    "{{bth6_authUrl}}"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Register customerName",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_customerName')) throw new Error('Missing customerName; run setup first');",
+                      "if (!pm.collectionVariables.get('bth6_testPassword')) throw new Error('Missing testPassword; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"userName\": \"{{bth6_customerName}}\", \"password\": \"{{bth6_testPassword}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{bth6_authUrl}}/register",
+                  "host": [
+                    "{{bth6_authUrl}}"
+                  ],
+                  "path": [
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Login customerName",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_customerName')) throw new Error('Missing customerName; run setup first');",
+                      "if (!pm.collectionVariables.get('bth6_testPassword')) throw new Error('Missing testPassword; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if(pm.response.code===200) { const d=pm.response.json(); pm.test(\"Role and token\",()=>{pm.expect(d.role).to.eql(\"CUSTOMER\");pm.expect(d.token).to.be.a('string').and.not.empty;}); if(d.role===\"CUSTOMER\" && d.token) pm.collectionVariables.set('bth6_customerToken',d.token); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"userName\": \"{{bth6_customerName}}\", \"password\": \"{{bth6_testPassword}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{bth6_authUrl}}/login",
+                  "host": [
+                    "{{bth6_authUrl}}"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Register otherName",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_otherName')) throw new Error('Missing otherName; run setup first');",
+                      "if (!pm.collectionVariables.get('bth6_testPassword')) throw new Error('Missing testPassword; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"userName\": \"{{bth6_otherName}}\", \"password\": \"{{bth6_testPassword}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{bth6_authUrl}}/register",
+                  "host": [
+                    "{{bth6_authUrl}}"
+                  ],
+                  "path": [
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Login otherName",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_otherName')) throw new Error('Missing otherName; run setup first');",
+                      "if (!pm.collectionVariables.get('bth6_testPassword')) throw new Error('Missing testPassword; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "if(pm.response.code===200) { const d=pm.response.json(); pm.test(\"Role and token\",()=>{pm.expect(d.role).to.eql(\"CUSTOMER\");pm.expect(d.token).to.be.a('string').and.not.empty;}); if(d.role===\"CUSTOMER\" && d.token) pm.collectionVariables.set('bth6_otherToken',d.token); }"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"userName\": \"{{bth6_otherName}}\", \"password\": \"{{bth6_testPassword}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{bth6_authUrl}}/login",
+                  "host": [
+                    "{{bth6_authUrl}}"
+                  ],
+                  "path": [
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Duplicate username",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_customerName')) throw new Error('Missing customerName; run setup first');",
+                      "if (!pm.collectionVariables.get('bth6_testPassword')) throw new Error('Missing testPassword; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([400, 409]));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"userName\": \"{{bth6_customerName}}\", \"password\": \"{{bth6_testPassword}}\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{bth6_authUrl}}/register",
+                  "host": [
+                    "{{bth6_authUrl}}"
+                  ],
+                  "path": [
+                    "register"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "02 Product and access",
+          "item": [
+            {
+              "name": "Select existing in-stock product",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_adminToken')) throw new Error('Missing adminToken; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "const rows=pm.response.json(); const x=rows.find(x=>Number(x.quantity)>=2 && Number(x.price)>0 && x.costPrice!=null); pm.test('Eligible product',()=>pm.expect(x).to.exist); if(x){for(const [k,v] of Object.entries({productId:x.id,stockBefore:x.quantity,price:x.price,cost:x.costPrice}))pm.collectionVariables.set(\"bth6_\"+k,v);}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bth6_adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{bth6_productUrl}}/products",
+                  "host": [
+                    "{{bth6_productUrl}}"
+                  ],
+                  "path": [
+                    "products"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Customer products",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_customerToken')) throw new Error('Missing customerToken; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bth6_customerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{bth6_productUrl}}/products",
+                  "host": [
+                    "{{bth6_productUrl}}"
+                  ],
+                  "path": [
+                    "products"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Customer report forbidden",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_customerToken')) throw new Error('Missing customerToken; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([403]));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bth6_customerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{bth6_reportUrl}}/reports/orders",
+                  "host": [
+                    "{{bth6_reportUrl}}"
+                  ],
+                  "path": [
+                    "reports",
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "No token",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{bth6_orderUrl}}/orders",
+                  "host": [
+                    "{{bth6_orderUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Invalid token",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bth6_invalidToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{bth6_orderUrl}}/orders",
+                  "host": [
+                    "{{bth6_orderUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "03 Purchase and ownership",
+          "item": [
+            {
+              "name": "Create orderId",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if(!pm.collectionVariables.get('bth6_productId') || !pm.collectionVariables.get('bth6_customerToken')) throw new Error('Run setup first');",
+                      "if (!pm.collectionVariables.get('bth6_customerToken')) throw new Error('Missing customerToken; run setup first');",
+                      "if (!pm.collectionVariables.get('bth6_productId')) throw new Error('Missing productId; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                      "if([200,201].includes(pm.response.code)){const d=pm.response.json();pm.test('Pending and Unicode',()=>{pm.expect(d.status).to.eql('pending');pm.expect(d.customerName).to.eql('Nguyễn Minh Quân');pm.expect(d.legacyOrder).to.eql(false);});if(d.id)pm.collectionVariables.set('bth6_orderId',d.id);}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bth6_customerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"customerName\": \"Nguyễn Minh Quân\", \"customerEmail\": \"bth6-test@example.com\", \"items\": [{\"productId\": {{bth6_productId}}, \"quantity\": 1}]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{bth6_orderUrl}}/orders",
+                  "host": [
+                    "{{bth6_orderUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Stock deducted once",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_adminToken')) throw new Error('Missing adminToken; run setup first');",
+                      "if (!pm.collectionVariables.get('bth6_productId')) throw new Error('Missing productId; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "pm.test('Stock correct',()=>pm.expect(Number(pm.response.json().quantity)).to.eql(Number(pm.collectionVariables.get('bth6_stockBefore'))+(-1)));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bth6_adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{bth6_productUrl}}/products/{{bth6_productId}}",
+                  "host": [
+                    "{{bth6_productUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "{{bth6_productId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Owner can read",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_customerToken')) throw new Error('Missing customerToken; run setup first');",
+                      "if (!pm.collectionVariables.get('bth6_orderId')) throw new Error('Missing orderId; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bth6_customerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{bth6_orderUrl}}/orders/{{bth6_orderId}}",
+                  "host": [
+                    "{{bth6_orderUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{bth6_orderId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Other customer denied",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_orderId')) throw new Error('Missing orderId; run setup first');",
+                      "if (!pm.collectionVariables.get('bth6_otherToken')) throw new Error('Missing otherToken; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([403, 404]));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bth6_otherToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{bth6_orderUrl}}/orders/{{bth6_orderId}}",
+                  "host": [
+                    "{{bth6_orderUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{bth6_orderId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Customer list only own orders",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_customerToken')) throw new Error('Missing customerToken; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "pm.test('Only new own order',()=>pm.expect(pm.response.json().map(x=>String(x.id))).to.eql([String(pm.collectionVariables.get('bth6_orderId'))]));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bth6_customerToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{bth6_orderUrl}}/orders",
+                  "host": [
+                    "{{bth6_orderUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Customer cannot complete pending order",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_customerToken')) throw new Error('Missing customerToken; run setup first');",
+                      "if (!pm.collectionVariables.get('bth6_orderId')) throw new Error('Missing orderId; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([403]));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bth6_customerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"status\": \"completed\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{bth6_orderUrl}}/orders/{{bth6_orderId}}",
+                  "host": [
+                    "{{bth6_orderUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{bth6_orderId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Admin sees pending order",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_adminToken')) throw new Error('Missing adminToken; run setup first');",
+                      "if (!pm.collectionVariables.get('bth6_orderId')) throw new Error('Missing orderId; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "pm.test('Still pending',()=>pm.expect(pm.response.json().status).to.eql('pending'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bth6_adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{bth6_orderUrl}}/orders/{{bth6_orderId}}",
+                  "host": [
+                    "{{bth6_orderUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{bth6_orderId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Admin completes",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_adminToken')) throw new Error('Missing adminToken; run setup first');",
+                      "if (!pm.collectionVariables.get('bth6_orderId')) throw new Error('Missing orderId; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "pm.test('Completed',()=>pm.expect(pm.response.json().status).to.eql('completed'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bth6_adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"status\": \"completed\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{bth6_orderUrl}}/orders/{{bth6_orderId}}",
+                  "host": [
+                    "{{bth6_orderUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{bth6_orderId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Completion does not deduct again",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_adminToken')) throw new Error('Missing adminToken; run setup first');",
+                      "if (!pm.collectionVariables.get('bth6_productId')) throw new Error('Missing productId; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "pm.test('Stock correct',()=>pm.expect(Number(pm.response.json().quantity)).to.eql(Number(pm.collectionVariables.get('bth6_stockBefore'))+(-1)));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bth6_adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{bth6_productUrl}}/products/{{bth6_productId}}",
+                  "host": [
+                    "{{bth6_productUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "{{bth6_productId}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "04 Reporting",
+          "item": [
+            {
+              "name": "Create order report",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_adminToken')) throw new Error('Missing adminToken; run setup first');",
+                      "if (!pm.collectionVariables.get('bth6_orderId')) throw new Error('Missing orderId; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                      "if([200,201].includes(pm.response.code)){const d=pm.response.json(); if(d.id)pm.collectionVariables.set('bth6_reportId',d.id);pm.test('Revenue cost profit',()=>{pm.expect(Number(d.totalRevenue)).to.eql(Number(pm.collectionVariables.get('bth6_price')));pm.expect(Number(d.totalCost)).to.eql(Number(pm.collectionVariables.get('bth6_cost')));pm.expect(Number(d.totalProfit)).to.eql(Number(pm.collectionVariables.get('bth6_price'))-Number(pm.collectionVariables.get('bth6_cost')));});}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bth6_adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"orderId\": {{bth6_orderId}}}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{bth6_reportUrl}}/reports/orders",
+                  "host": [
+                    "{{bth6_reportUrl}}"
+                  ],
+                  "path": [
+                    "reports",
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Duplicate report rejected",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_adminToken')) throw new Error('Missing adminToken; run setup first');",
+                      "if (!pm.collectionVariables.get('bth6_orderId')) throw new Error('Missing orderId; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([409]));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bth6_adminToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"orderId\": {{bth6_orderId}}}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{bth6_reportUrl}}/reports/orders",
+                  "host": [
+                    "{{bth6_reportUrl}}"
+                  ],
+                  "path": [
+                    "reports",
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "List order reports",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_adminToken')) throw new Error('Missing adminToken; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bth6_adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{bth6_reportUrl}}/reports/orders",
+                  "host": [
+                    "{{bth6_reportUrl}}"
+                  ],
+                  "path": [
+                    "reports",
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "List product reports",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_adminToken')) throw new Error('Missing adminToken; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bth6_adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{bth6_reportUrl}}/reports/products",
+                  "host": [
+                    "{{bth6_reportUrl}}"
+                  ],
+                  "path": [
+                    "reports",
+                    "products"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "05 Cancellation",
+          "item": [
+            {
+              "name": "Create cancelId",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if(!pm.collectionVariables.get('bth6_productId') || !pm.collectionVariables.get('bth6_customerToken')) throw new Error('Run setup first');",
+                      "if (!pm.collectionVariables.get('bth6_customerToken')) throw new Error('Missing customerToken; run setup first');",
+                      "if (!pm.collectionVariables.get('bth6_productId')) throw new Error('Missing productId; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                      "if([200,201].includes(pm.response.code)){const d=pm.response.json();pm.test('Pending and Unicode',()=>{pm.expect(d.status).to.eql('pending');pm.expect(d.customerName).to.eql('Nguyễn Minh Quân');pm.expect(d.legacyOrder).to.eql(false);});if(d.id)pm.collectionVariables.set('bth6_cancelId',d.id);}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bth6_customerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"customerName\": \"Nguyễn Minh Quân\", \"customerEmail\": \"bth6-test@example.com\", \"items\": [{\"productId\": {{bth6_productId}}, \"quantity\": 1}]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{bth6_orderUrl}}/orders",
+                  "host": [
+                    "{{bth6_orderUrl}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Second order deducts",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_adminToken')) throw new Error('Missing adminToken; run setup first');",
+                      "if (!pm.collectionVariables.get('bth6_productId')) throw new Error('Missing productId; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "pm.test('Stock correct',()=>pm.expect(Number(pm.response.json().quantity)).to.eql(Number(pm.collectionVariables.get('bth6_stockBefore'))+(-2)));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bth6_adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{bth6_productUrl}}/products/{{bth6_productId}}",
+                  "host": [
+                    "{{bth6_productUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "{{bth6_productId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Owner cancels pending",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_cancelId')) throw new Error('Missing cancelId; run setup first');",
+                      "if (!pm.collectionVariables.get('bth6_customerToken')) throw new Error('Missing customerToken; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "pm.test('Cancelled',()=>pm.expect(pm.response.json().status).to.eql('cancelled'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bth6_customerToken}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"status\": \"cancelled\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{bth6_orderUrl}}/orders/{{bth6_cancelId}}",
+                  "host": [
+                    "{{bth6_orderUrl}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{bth6_cancelId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Cancellation restores stock",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.collectionVariables.get('bth6_adminToken')) throw new Error('Missing adminToken; run setup first');",
+                      "if (!pm.collectionVariables.get('bth6_productId')) throw new Error('Missing productId; run setup first');"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP expected\", () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                      "pm.test('Stock correct',()=>pm.expect(Number(pm.response.json().quantity)).to.eql(Number(pm.collectionVariables.get('bth6_stockBefore'))+(-1)));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{bth6_adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{bth6_productUrl}}/products/{{bth6_productId}}",
+                  "host": [
+                    "{{bth6_productUrl}}"
+                  ],
+                  "path": [
+                    "products",
+                    "{{bth6_productId}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ],
+      "description": "Run this folder only, sequentially once. Set bth6_adminPasswordBase64 locally in destination collection or active environment. Uses existing product, creates two customers, two orders and one report. Local test DB only.",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set(\"bth6_authUrl\", \"http://localhost:8080\");",
+              "pm.variables.set(\"bth6_productUrl\", \"http://localhost:8081\");",
+              "pm.variables.set(\"bth6_orderUrl\", \"http://localhost:8082\");",
+              "pm.variables.set(\"bth6_reportUrl\", \"http://localhost:8083\");",
+              "pm.variables.set(\"bth6_adminUsername\", \"admin\");",
+              "pm.variables.set(\"bth6_invalidToken\", \"invalid.jwt.token\");"
+            ]
+          }
+        }
+      ]
     }
   ],
   "variable": [
@@ -2232,6 +3717,58 @@
     },
     {
       "key": "cancelOrderId",
+      "value": ""
+    },
+    {
+      "key": "bth6_customerName",
+      "value": ""
+    },
+    {
+      "key": "bth6_otherName",
+      "value": ""
+    },
+    {
+      "key": "bth6_testPassword",
+      "value": ""
+    },
+    {
+      "key": "bth6_adminToken",
+      "value": ""
+    },
+    {
+      "key": "bth6_customerToken",
+      "value": ""
+    },
+    {
+      "key": "bth6_otherToken",
+      "value": ""
+    },
+    {
+      "key": "bth6_productId",
+      "value": ""
+    },
+    {
+      "key": "bth6_stockBefore",
+      "value": ""
+    },
+    {
+      "key": "bth6_price",
+      "value": ""
+    },
+    {
+      "key": "bth6_cost",
+      "value": ""
+    },
+    {
+      "key": "bth6_orderId",
+      "value": ""
+    },
+    {
+      "key": "bth6_reportId",
+      "value": ""
+    },
+    {
+      "key": "bth6_cancelId",
       "value": ""
     }
   ]

@@ -9,6 +9,8 @@ import java.math.BigDecimal;
 import java.util.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -30,8 +32,22 @@ public class OrderService {
 	}
 
 	private Order getOrder(Integer id) {
-		return orders.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order not found: " + id));
+		Order order = orders.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order not found: " + id));
+        if (!admin() && !Objects.equals(order.getOwnerUsername(), actor().getName())) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Order not found: " + id);
+        }
+        return order;
 	}
+
+    private Authentication actor() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) throw new ApiException(HttpStatus.UNAUTHORIZED, "JWT required");
+        return auth;
+    }
+
+    private boolean admin() {
+        return actor().getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    }
 
 	private OrderItem getItem(Integer id) {
 		return items.findById(id)
@@ -44,7 +60,10 @@ public class OrderService {
 
 	@Transactional(readOnly = true)
 	public List<OrderView> allOrders() {
-		return orders.findAll().stream().map(this::view).toList();
+		if (admin()) return orders.findAll().stream().map(this::view).toList();
+        String owner = actor().getName();
+        return orders.findByOwnerUsername(owner).stream()
+                .filter(o -> owner.equals(o.getOwnerUsername())).map(this::view).toList();
 	}
 
 	@Transactional(readOnly = true)
@@ -122,6 +141,7 @@ public class OrderService {
 			return transactionTemplate.execute(status -> {
 
 				Order order = new Order();
+				order.setOwnerUsername(actor().getName());
 				order.setCustomerName(input.customerName().trim());
 				order.setCustomerEmail(input.customerEmail().trim());
 
@@ -177,6 +197,9 @@ public class OrderService {
 		}
 
 		Order current = getOrder(id);
+        if (!admin() && !"cancelled".equals(target)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Only an administrator may complete an order");
+        }
 
 		// Khong thay doi nhung don da hoan tat hoac huy.
 		if (!"pending".equals(current.getStatus())) {

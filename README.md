@@ -1,9 +1,9 @@
 
 # SOA Practicals
 
-Repository lưu trữ các bài thực hành môn **Kiến trúc hướng dịch vụ (Service-Oriented Architecture – SOA)**.
+Repository lưu trữ các bài thực hành từ BTH1 đến BTH6 của môn **Kiến trúc hướng dịch vụ (Service-Oriented Architecture – SOA)**.
 
-Hệ thống được xây dựng bằng **Java Spring Boot, SQL Server, RESTful API và JWT**, gồm các dịch vụ quản lý xác thực, sản phẩm, đơn hàng và báo cáo. Các dịch vụ hoạt động độc lập trên các cổng riêng và sử dụng cơ sở dữ liệu riêng theo nguyên tắc SOA.
+Hệ thống được xây dựng bằng **Java Spring Boot, SQL Server, RESTful API và JWT**, gồm các dịch vụ quản lý xác thực, sản phẩm, đơn hàng và báo cáo. Các dịch vụ backend hoạt động độc lập trên các cổng riêng và sử dụng cơ sở dữ liệu riêng theo nguyên tắc SOA. BTH6 bổ sung WebClient để tích hợp các dịch vụ thành quy trình mua hàng hoàn chỉnh.
 
 ## 1. Danh sách bài thực hành
 
@@ -14,6 +14,7 @@ Hệ thống được xây dựng bằng **Java Spring Boot, SQL Server, RESTful
 | BTH3 | Product Management – Quản lý sản phẩm, giá vốn và tồn kho | `ProductManagement/` |
 | BTH4 | Order Management – Quản lý đơn hàng, chi tiết đơn hàng và cập nhật tồn kho | `OrderManagement/` |
 | BTH5 | Reporting Service – Thống kê tồn kho, hàng bán, doanh thu, chi phí và lợi nhuận | `ReportingService/` |
+| BTH6 | WebClient – Tích hợp quy trình mua hàng, đăng ký và phân quyền | `BTH6-WebClient-SpringBoot/BTH6-WebClient/` |
 
 ## 2. Công nghệ sử dụng
 
@@ -28,10 +29,12 @@ Hệ thống được xây dựng bằng **Java Spring Boot, SQL Server, RESTful
 - Postman
 - Spring Tool Suite (STS) / Eclipse
 - Git và GitHub
+- HTML5, CSS3 và JavaScript ES Modules
+- JUnit 5 và Spring Boot Test
 
 ## 3. Kiến trúc hệ thống SOA
 
-Hệ thống gồm 4 dịch vụ chính:
+Hệ thống gồm 4 dịch vụ backend và một WebClient:
 
 | Service | Port | Database | Chức năng |
 |---|---|---|---|
@@ -39,14 +42,17 @@ Hệ thống gồm 4 dịch vụ chính:
 | Product Management Service | 8081 | `ProductDB` | Quản lý sản phẩm, giá bán, giá vốn và tồn kho |
 | Order Management Service | 8082 | `OrderDB` | Quản lý đơn hàng và đồng bộ tồn kho qua Product Service |
 | Reporting Service | 8083 | `ReportDB` | Báo cáo hàng bán, tồn kho, doanh thu, chi phí và lợi nhuận |
+| BTH6 WebClient | 8084 | Không sử dụng database | Giao diện mua hàng và chuyển tiếp REST API |
 
 ### 3.1. Nguyên tắc hoạt động
 
 - Mỗi service chạy trên một cổng riêng.
-- Mỗi service quản lý database độc lập.
+- Mỗi backend service quản lý database độc lập. WebClient không truy cập trực tiếp database.
 - Các service giao tiếp thông qua REST API.
 - Không truy cập trực tiếp database của service khác.
-- Các API được bảo vệ bằng JWT.
+- Các API nghiệp vụ được bảo vệ bằng JWT.
+- API đăng nhập và đăng ký được truy cập công khai.
+- Backend kiểm tra quyền CUSTOMER và ADMIN.
 - Order Service gọi Product Service để kiểm tra và cập nhật tồn kho.
 - Reporting Service gọi Product Service và Order Service để tổng hợp dữ liệu.
 
@@ -68,6 +74,8 @@ Hệ thống gồm 4 dịch vụ chính:
 - Đăng nhập người dùng.
 - Kiểm tra thông tin tài khoản.
 - Cấp JSON Web Token (JWT).
+- Đăng ký tài khoản CUSTOMER.
+- Phân quyền CUSTOMER và ADMIN.
 - Xác thực JWT khi truy cập API.
 
 ### Danh sách API
@@ -75,6 +83,7 @@ Hệ thống gồm 4 dịch vụ chính:
 | Method | Endpoint | Chức năng |
 |---|---|---|
 | POST | `/login` | Đăng nhập và nhận JWT |
+| POST | `/register` | Đăng ký tài khoản CUSTOMER |
 | GET | `/auth` | Kiểm tra JWT |
 | GET | `/hello` | API demo |
 
@@ -88,6 +97,14 @@ Ví dụ đăng nhập:
 ```
 
 Mật khẩu trong request được mã hóa Base64 theo yêu cầu của BTH2. Base64 không phải cơ chế mã hóa bảo mật mật khẩu.
+
+
+**Phân quyền từ BTH6:**
+
+- JWT chứa thông tin định danh và quyền của người dùng.
+- Tài khoản đăng ký mới luôn có quyền `CUSTOMER`.
+- Người dùng không thể tự đăng ký tài khoản `ADMIN`.
+- Quyền truy cập được kiểm tra tại backend, không chỉ trên giao diện.
 
 ## 5. Product Management Service – BTH3
 
@@ -196,6 +213,9 @@ Quy tắc:
 | reference_code | Mã tham chiếu |
 | created_at | Thời gian cập nhật |
 
+
+**Phân quyền từ BTH6:** CUSTOMER được xem sản phẩm và tồn kho. ADMIN được quản lý sản phẩm và xem giá vốn. Việc điều chỉnh tồn kho trong quy trình mua hàng do backend xử lý.
+
 ## 6. Order Management Service – BTH4
 
 **Base URL:** `http://localhost:8082`
@@ -291,6 +311,16 @@ Tổng tiền đơn hàng = Tổng thành tiền các mặt hàng
 - Không có JWT hợp lệ: `401 Unauthorized`.
 - Sửa/xóa đơn đã completed: `409 Conflict`.
 - Truy cập tài nguyên không tồn tại: `404 Not Found`.
+
+
+**Quản lý chủ sở hữu đơn hàng từ BTH6:**
+
+- Đơn hàng mới lưu `owner_username` dựa trên danh tính trong JWT.
+- CUSTOMER chỉ được truy cập đơn hàng thuộc quyền sở hữu của mình.
+- ADMIN được quản lý toàn bộ đơn hàng và hoàn tất đơn hàng.
+- Đơn hàng cũ chưa có chủ sở hữu chỉ được quản lý bởi ADMIN.
+- Tên khách hàng sử dụng NVARCHAR để hỗ trợ tiếng Việt.
+- Thời gian tạo đơn hàng mới sử dụng UTC.
 
 ## 7. Reporting Service – BTH5
 
@@ -416,6 +446,9 @@ Các số liệu trên là dữ liệu minh họa từ bài kiểm thử.
 
 **Lưu ý:** Báo cáo hiện ghi nhận số liệu tại thời điểm lập báo cáo. Không tự động tính lại lịch sử khi giá sản phẩm thay đổi.
 
+
+**Phân quyền từ BTH6:** Các API báo cáo chỉ dành cho ADMIN. CUSTOMER có JWT hợp lệ nhưng không đủ quyền sẽ nhận HTTP `403 Forbidden`.
+
 ## 8. Cấu hình và chạy hệ thống
 
 ### 8.1. Yêu cầu môi trường
@@ -478,6 +511,25 @@ END;
 GO
 ```
 
+**Migration bổ sung cho BTH6**
+
+Sau khi chuẩn bị database và bảng dữ liệu của BTH2–BTH5, chạy các migration theo thứ tự:
+
+| File | Mục đích |
+|---|---|
+| `BTH6-Roles-Migrations/01-BTH2_Roles.sql` | Bổ sung Role, ràng buộc username và thiết lập ADMIN |
+| `BTH6-Roles-Migrations/02-Order_Owner.sql` | Bổ sung owner_username cho đơn hàng |
+| `BTH6-Roles-Migrations/03-Order_Unicode.sql` | Chuyển customer_name sang NVARCHAR |
+
+Lưu ý:
+
+- Sao lưu database trước khi chạy migration trên dữ liệu hiện có.
+- Dừng các service trước khi thay đổi cấu trúc database.
+- Đảm bảo tài khoản được chỉ định làm ADMIN đã tồn tại trước khi chạy migration 01.
+- Kiểm tra biến `@AdminUserName` trong migration 01.
+- Các đơn hàng cũ có thể giữ `owner_username = NULL`.
+- Không tự động gán đơn hàng cũ cho một CUSTOMER bất kỳ.
+
 ### 8.3. Biến môi trường
 
 **Product Service:**
@@ -510,7 +562,17 @@ PRODUCT_SERVICE_URL=http://localhost:8081
 ORDER_SERVICE_URL=http://localhost:8082
 ```
 
-Authentication Service cần được cấu hình theo file `application.properties` tương ứng trong BTH2.
+**Authentication Service:**
+
+```properties
+BTH2_DB_USER=<sql_username>
+BTH2_DB_PASSWORD=<sql_password>
+JWT_SECRET=<jwt_secret>
+```
+
+Các backend service cần sử dụng cùng JWT_SECRET để xác thực token.
+
+WebClient không cần mật khẩu database hoặc JWT_SECRET.
 
 Không đưa JWT secret hoặc mật khẩu database thực tế lên GitHub.
 
@@ -523,7 +585,17 @@ Chạy lần lượt trong STS:
 3. Order Management Service – port 8082.
 4. Reporting Service – port 8083.
 
-Đảm bảo cả 4 service đang hoạt động trước khi chạy kiểm thử tích hợp.
+5. BTH6 WebClient – port 8084.
+
+Import WebClient dưới dạng Existing Maven Project từ thư mục:
+
+`BTH6-WebClient-SpringBoot/BTH6-WebClient/`
+
+Chạy project bằng Spring Boot App trong STS.
+
+Truy cập giao diện tại `http://localhost:8084`.
+
+Đảm bảo cả 4 backend service đang hoạt động trước khi sử dụng đầy đủ chức năng hoặc chạy kiểm thử tích hợp.
 
 ## 9. Kiểm thử tích hợp bằng Postman
 
@@ -550,6 +622,7 @@ Các nhóm kiểm thử gồm:
 - Hủy đơn pending và hoàn kho.
 - Reporting Service.
 - Thao tác thủ công kiểm tra tồn kho.
+- BTH6 - Roles & Purchase E2E (folder 12).
 
 ### 9.2. Cách chạy
 
@@ -562,6 +635,18 @@ Các nhóm kiểm thử gồm:
 7. Bỏ chọn folder thao tác thủ công.
 8. Chọn `Iterations = 1`.
 9. Nhấn Run và xem kết quả.
+
+**Kiểm thử BTH6:**
+
+1. Sử dụng cùng Collection và Environment.
+2. Cấu hình `bth6_adminPasswordBase64` bằng mật khẩu ADMIN được chuyển sang Base64 UTF-8.
+3. Kiểm tra cả bốn backend service đang hoạt động.
+4. Chọn riêng folder `12 | BTH6 - Roles & Purchase E2E`.
+5. Chọn Iterations = 1 và chạy theo thứ tự mặc định.
+
+Environment trong repository không chứa giá trị mật khẩu hoặc JWT thực tế. Người dùng cần cấu hình thông tin local sau khi import.
+
+Bộ kiểm thử có tạo tài khoản, sản phẩm, đơn hàng và báo cáo trong database. Nên sử dụng database phục vụ kiểm thử.
 
 ### 9.3. Kết quả kiểm thử
 
@@ -582,6 +667,21 @@ Kết quả cho thấy các test case trong Postman Collection Runner đều Pas
 
 Việc đạt 73/73 assertions không đồng nghĩa hệ thống đã được kiểm thử đầy đủ về tải lớn, xử lý lỗi mạng và nhiều giao dịch đồng thời.
 
+**Kết quả kiểm thử bổ sung ngày 25/12/2026**
+
+| Bộ kiểm thử | Passed | Failed |
+|---|---:|---:|
+| Regression BTH2–BTH5 (42 requests) | 68/68 | 0 |
+| BTH6 Roles & Purchase E2E (28 requests) | 43/43 | 0 |
+| Tổng assertions Postman trong hai lượt chạy | 111/111 | 0 |
+| Java Integration Test của WebClient | 7/7 | 0 |
+
+Java Integration Test sử dụng các backend giả lập để kiểm tra proxy, HTTP response, đăng ký, đăng nhập, quản lý sản phẩm và tài nguyên JavaScript.
+
+Kết quả Postman được thực hiện trên hệ thống backend local với SQL Server.
+
+Nội dung 11 folder Postman cũ được giữ nguyên khi bổ sung folder 12. Chênh lệch 5 assertions giữa hai lần kiểm thử là do lượt regression mới chỉ chạy folder 01–10, không chạy folder 11 dành cho thao tác kiểm thử thủ công.
+
 ## 10. Kết quả đạt được
 
 - Xây dựng các dịch vụ hoạt động độc lập.
@@ -595,7 +695,15 @@ Việc đạt 73/73 assertions không đồng nghĩa hệ thống đã được 
 - Hoàn thành CRUD Orders và Order Items.
 - Xây dựng Reporting Service độc lập.
 - Thống kê hàng tồn, hàng bán, doanh thu, chi phí giá vốn và lợi nhuận gộp theo các báo cáo được lập.
-- Kiểm thử tích hợp thành công 73/73 assertions bằng Postman.
+- Kiểm thử tích hợp thành công 73/73 assertions trong giai đoạn BTH2–BTH5.
+- Xây dựng WebClient bằng Spring Boot và JavaScript ES Modules.
+- Tích hợp quy trình mua hàng qua bốn backend service.
+- Bổ sung đăng ký tài khoản và phân quyền CUSTOMER/ADMIN.
+- Kiểm soát quyền sở hữu đơn hàng tại backend.
+- Hỗ trợ giỏ hàng, tạo đơn, hủy đơn, hoàn tất đơn và lập báo cáo.
+- Hỗ trợ tên khách hàng tiếng Việt.
+- Kiểm thử Postman bổ sung đạt 111/111 assertions trong hai lượt chạy.
+- Hoàn thành 7 Java Integration Test của WebClient.
 
 ## 11. Hạn chế và hướng phát triển
 
@@ -604,11 +712,141 @@ Việc đạt 73/73 assertions không đồng nghĩa hệ thống đã được 
 - Cải thiện tính idempotent khi retry request.
 - Kiểm thử nhiều yêu cầu đặt hàng đồng thời.
 - Xử lý mất kết nối hoặc service ngừng hoạt động giữa giao dịch.
-- Phân quyền cho thao tác cập nhật tồn kho.
+- Tiếp tục hoàn thiện cơ chế xác thực và phân quyền riêng cho giao tiếp nội bộ giữa các service.
 - Ghi nhận giá vốn tại thời điểm bán để báo cáo lịch sử chính xác hơn.
-- Bổ sung unit test và integration test chạy tự động bằng Maven.
+- Mở rộng unit test và integration test cho các backend service.
 - Triển khai CI/CD và API Gateway.
-- Mở rộng thanh toán và thống kê chi phí vận hành.
+- Mở rộng thanh toán thực tế và thống kê chi phí vận hành.
+- Hoàn thiện cơ chế quản lý phiên đăng nhập cho môi trường production.
+- Chuẩn hóa dữ liệu thời gian lịch sử nếu có dữ liệu được lưu theo múi giờ cũ.
+- Triển khai HTTPS, quản lý secrets và kiểm thử bảo mật chuyên sâu.
+
+## 12. BTH6 – WebClient và quy trình mua hàng
+
+### 12.1. Mục tiêu
+
+Xây dựng giao diện sử dụng các REST API đã phát triển trong BTH2–BTH5, tích hợp thành một quy trình mua hàng có xác thực, phân quyền, quản lý tồn kho và báo cáo.
+
+**WebClient:** `http://localhost:8084`
+
+**Công nghệ:** Spring Boot, Java 21, HTML5, CSS3 và JavaScript ES Modules.
+
+### 12.2. Kiến trúc tích hợp
+
+```mermaid
+flowchart TD
+    U[Trinh duyet] --> W[WebClient 8084]
+    W --> A[Authentication 8080]
+    W --> P[Product 8081]
+    W --> O[Order 8082]
+    W --> R[Reporting 8083]
+    O --> P
+    R --> O
+    R --> P
+    A --> DA[(BTH2_JWT)]
+    P --> DP[(ProductDB)]
+    O --> DO[(OrderDB)]
+    R --> DR[(ReportDB)]
+```
+
+WebClient chuyển tiếp request qua các endpoint `/api/` được cho phép. Backend vẫn chịu trách nhiệm xác thực, phân quyền và xử lý nghiệp vụ.
+
+### 12.3. Phân quyền người dùng
+
+| Chức năng | CUSTOMER | ADMIN |
+|---|---|---|
+| Đăng nhập | Có | Có |
+| Xem sản phẩm và tồn kho | Có | Có |
+| Xem giá vốn | Không | Có |
+| Quản lý sản phẩm | Không | Có |
+| Tạo đơn hàng | Có | Có |
+| Xem đơn hàng | Đơn của mình | Tất cả |
+| Hủy đơn pending | Đơn của mình | Tất cả |
+| Hoàn tất đơn hàng | Không | Có |
+| Quản lý báo cáo | Không | Có |
+
+Đăng ký công khai chỉ tạo tài khoản CUSTOMER.
+
+### 12.4. Quy trình mua hàng
+
+1. CUSTOMER đăng ký hoặc đăng nhập.
+2. Xem danh sách sản phẩm và tồn kho.
+3. Chọn sản phẩm và thêm vào giỏ hàng.
+4. Nhập thông tin khách hàng và tạo đơn.
+5. Order Service kiểm tra sản phẩm và tự động trừ kho.
+6. Đơn hàng được tạo với trạng thái pending.
+7. ADMIN kiểm tra và hoàn tất đơn hàng.
+8. ADMIN tạo báo cáo cho đơn completed.
+9. Reporting Service tổng hợp doanh thu, chi phí và lợi nhuận.
+
+Khi hủy đơn pending, backend tự động hoàn lại tồn kho.
+
+WebClient không trừ kho lần thứ hai khi Order Service đã xử lý thành công.
+
+Việc hoàn tất đơn hàng mô phỏng bước thanh toán và giao hàng, chưa tích hợp cổng thanh toán thực tế.
+
+### 12.5. Cấu trúc repository
+
+```text
+SOA-Practicals/
+|-- BTH1/
+|-- BTH2-JWT/
+|-- ProductManagement/
+|-- OrderManagement/
+|-- ReportingService/
+|-- BTH6-Roles-Migrations/
+|   |-- 01-BTH2_Roles.sql
+|   |-- 02-Order_Owner.sql
+|   `-- 03-Order_Unicode.sql
+|-- BTH6-WebClient-SpringBoot/
+|   `-- BTH6-WebClient/
+|       |-- src/
+|       |-- design-system/
+|       |-- .mvn/
+|       |-- pom.xml
+|       |-- mvnw
+|       |-- mvnw.cmd
+|       `-- README.md
+|-- postman/
+`-- README.md
+```
+
+### 12.6. Cấu trúc frontend
+
+```text
+src/main/resources/static/
+|-- index.html
+`-- assets/
+    |-- app.js
+    |-- style.css
+    `-- js/
+        |-- components/
+        |-- core/
+        |-- modules/
+        `-- utils/
+```
+
+- `components`: Các thành phần giao diện dùng chung.
+- `core`: API client, router, state và xử lý dữ liệu.
+- `modules`: Authentication, dashboard, products, cart, orders và reports.
+- `utils`: Các hàm định dạng dùng chung.
+
+Giao diện hiển thị thời gian UTC của dữ liệu mới theo múi giờ Asia/Ho_Chi_Minh.
+
+### 12.7. Kiểm thử WebClient
+
+Chạy từ thư mục gốc của repository trên Windows:
+
+```powershell
+cd BTH6-WebClient-SpringBoot/BTH6-WebClient
+.\mvnw.cmd test
+```
+
+Kết quả kiểm thử gần nhất: 7 tests, 0 failures, 0 errors, BUILD SUCCESS.
+
+### 12.8. Tài liệu chi tiết
+
+Xem [README của BTH6 WebClient](BTH6-WebClient-SpringBoot/BTH6-WebClient/README.md) để biết thêm thông tin về cấu hình, kiến trúc, API, phân quyền và cách sử dụng.
 
 ---
 

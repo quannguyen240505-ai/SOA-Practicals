@@ -47,15 +47,18 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
 
                 // Login không cần JWT
-                .requestMatchers("/login").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.POST, "/login", "/register").permitAll()
 
                 // Hai API này bắt buộc JWT
                 .requestMatchers("/auth", "/hello")
                     .authenticated()
 
-                .anyRequest().permitAll()
+                .anyRequest().denyAll()
             )
 
+            .exceptionHandling(e -> e.authenticationEntryPoint(
+                (req, res, ex) -> res.sendError(401))
+                .accessDeniedHandler((req, res, ex) -> res.sendError(403)))
             .addFilterBefore(
                 jwtAuthenticationFilter,
                 UsernamePasswordAuthenticationFilter.class

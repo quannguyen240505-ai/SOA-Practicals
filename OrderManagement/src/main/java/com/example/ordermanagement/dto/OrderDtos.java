@@ -14,7 +14,7 @@ public final class OrderDtos {
 	public record ItemInput(@NotNull @Positive Integer productId, @NotNull @Positive Integer quantity) {
 	}
 
-	public record CreateOrder(@NotBlank String customerName, @NotBlank @Email String customerEmail,
+	public record CreateOrder(@NotBlank @Size(max=255) String customerName, @NotBlank @Email @Size(max=255) String customerEmail,
 			@NotEmpty List<@Valid ItemInput> items) {
 	}
 
@@ -37,10 +37,10 @@ public final class OrderDtos {
 	}
 
 	public record OrderView(Integer id, String customerName, String customerEmail, BigDecimal totalAmount,
-			String status, LocalDateTime createdAt, LocalDateTime updatedAt, List<ItemView> items) {
+			String status, LocalDateTime createdAt, LocalDateTime updatedAt, List<ItemView> items, boolean legacyOrder) {
 		public static OrderView of(Order o, List<OrderItem> items) {
 			return new OrderView(o.getId(), o.getCustomerName(), o.getCustomerEmail(), o.getTotalAmount(),
-					o.getStatus(), o.getCreatedAt(), o.getUpdatedAt(), items.stream().map(ItemView::of).toList());
+					o.getStatus(), o.getCreatedAt(), o.getUpdatedAt(), items.stream().map(ItemView::of).toList(), o.getOwnerUsername() == null);
 		}
 	}
 }

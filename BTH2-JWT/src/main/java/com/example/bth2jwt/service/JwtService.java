@@ -31,9 +31,10 @@ public class JwtService {
         );
     }
 
-    public String generateToken(String userName) {
+    public String generateToken(String userName, String role) {
         return Jwts.builder()
                 .subject(userName)
+                .claim("role", role)
                 .issuedAt(new Date())
                 .expiration(
                         new Date(
@@ -57,6 +58,11 @@ public class JwtService {
         } catch (JwtException | IllegalArgumentException e) {
             return false;
         }
+    }
+
+    public String getRoleFromToken(String token) {
+        return Jwts.parser().verifyWith(getKey()).build()
+                .parseSignedClaims(token).getPayload().get("role", String.class);
     }
 
     public String getUserNameFromToken(String token) {

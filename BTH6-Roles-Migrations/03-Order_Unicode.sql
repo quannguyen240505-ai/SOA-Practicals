@@ -1,0 +1,6 @@
+USE OrderDB;
+GO
+
+ALTER TABLE dbo.orders
+ALTER COLUMN customer_name NVARCHAR(255) NOT NULL;
+GO

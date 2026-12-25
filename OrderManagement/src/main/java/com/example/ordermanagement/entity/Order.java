@@ -10,7 +10,19 @@ public class Order {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Integer id;
-	@Column(name = "customer_name", nullable = false, length = 255)
+    @Column(name = "owner_username", length = 255, updatable = false)
+    private String ownerUsername;
+
+    public String getOwnerUsername() {
+        return ownerUsername;
+    }
+
+    public void setOwnerUsername(String ownerUsername) {
+        this.ownerUsername = ownerUsername;
+    }
+
+	@org.hibernate.annotations.Nationalized
+        @Column(name = "customer_name", nullable = false, length = 255)
 	private String customerName;
 	@Column(name = "customer_email", nullable = false, length = 255)
 	private String customerEmail;
